@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大六壬正时课排盘</title>
+<style>
+  :root { --ink:#2b2118; --paper:#f7f1e5; --accent:#8c2f1b; --line:#c9b896; }
+  * { box-sizing:border-box; }
+  body { font-family:"Songti SC","STSong","SimSun",serif; background:var(--paper); color:var(--ink);
+         margin:0; padding:20px; line-height:1.6; }
+  .wrap { max-width:860px; margin:0 auto; }
+  h1 { text-align:center; font-size:26px; letter-spacing:8px; color:var(--accent); margin:10px 0 4px; }
+  .sub { text-align:center; color:#8a7a5f; font-size:13px; margin-bottom:18px; }
+  .card { background:#fffdf7; border:1px solid var(--line); border-radius:10px;
+          padding:16px 18px; margin:14px 0; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .card h2 { font-size:17px; margin:0 0 10px; color:var(--accent); letter-spacing:3px;
+             border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .frow { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:end; }
+  .fld { display:flex; flex-direction:column; gap:4px; }
+  .fld label { font-size:13px; color:#8a7a5f; }
+  .fld input, .fld select { font-family:inherit; font-size:16px; padding:7px 10px;
+      border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  button.go { font-family:inherit; font-size:17px; letter-spacing:6px; padding:9px 34px;
+      background:var(--accent); color:#fdf6e3; border:none; border-radius:8px; cursor:pointer; }
+  button.go:hover { filter:brightness(1.08); }
+  .hint { font-size:12.5px; color:#8a7a5f; margin-top:8px; }
+  /* 式盘 */
+  .pan { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; max-width:520px; margin:6px auto; }
+  .cell { border:1px solid var(--line); border-radius:8px; background:#fffdf7;
+          min-height:86px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+          padding:6px 4px; position:relative; }
+  .cell .dp { position:absolute; top:4px; left:8px; font-size:11px; color:#a08c66; }
+  .cell .jiang { font-size:12px; color:var(--accent); min-height:18px; }
+  .cell .tpz { font-size:30px; font-weight:bold; line-height:1.25; }
+  .cell .tpz.xk { color:#b0a58c; }
+  .cell.center { border:none; background:transparent; box-shadow:none; }
+  .cell.center .mj { font-size:15px; color:var(--accent); }
+  .cell.center .tm { font-size:12px; color:#8a7a5f; margin-top:4px; }
+  /* 四课三传 */
+  table.ke { width:100%; border-collapse:collapse; font-size:16px; }
+  table.ke th, table.ke td { border:1px solid var(--line); padding:8px 6px; text-align:center; }
+  table.ke th { background:#f3ead6; font-weight:normal; color:#8a7a5f; font-size:13px; }
+  .jiangtag { font-size:12px; color:var(--accent); }
+  .big { font-size:20px; font-weight:bold; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px 26px; font-size:15px; }
+  .meta b { color:var(--accent); }
+  .kbody { font-size:22px; text-align:center; letter-spacing:10px; padding:8px 0 2px; }
+  .kbody small { font-size:13px; letter-spacing:2px; color:#8a7a5f; display:block; margin-top:6px; }
+  .foot { text-align:center; font-size:12px; color:#a08c66; margin:22px 0 8px; }
+  @media (max-width:560px){ .cell{min-height:74px;} .cell .tpz{font-size:24px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>大六壬正时课</h1>
+  <div class="sub">依《御定六壬直指》李峰点校本起例 · 只起课、不加断语</div>
+
+  <div class="card">
+    <h2>起 课</h2>
+    <div class="frow">
+      <div class="fld"><label>公历日期</label><input type="date" id="d" value="2026-10-14"></div>
+      <div class="fld"><label>时间（24小时）</label><input type="time" id="t" value="20:22"></div>
+      <div class="fld"><label>求测者出生年支</label>
+        <select id="bz">
+          <option value="0">子</option><option value="1">丑</option><option value="2">寅</option>
+          <option value="3">卯</option><option value="4">辰</option><option value="5">巳</option>
+          <option value="6">午</option><option value="7">未</option><option value="8">申</option>
+          <option value="9">酉</option><option value="10">戌</option><option value="11">亥</option>
+        </select>
+      </div>
+      <div class="fld"><label>&nbsp;</label><button class="go" onclick="go()">起课</button></div>
+    </div>
+    <div class="hint">23:00起算次日子时；节气交接时刻算入下一个节气；不排神煞；遁干用旬遁法。</div>
+  </div>
+
+  <div id="out" style="display:none">
+    <div class="card"><h2>基本信息</h2><div class="meta" id="meta"></div></div>
+    <div class="card"><h2>天地盘</h2><div class="pan" id="pan"></div>
+      <div class="hint" style="text-align:center">外层为天盘（附天将），位置为地盘宫；旬空地支以灰色示之。</div></div>
+    <div class="card"><h2>四课</h2><table class="ke" id="sike"></table></div>
+    <div class="card"><h2>三传</h2><table class="ke" id="sanchuan"></table></div>
+    <div class="card"><h2>课体</h2><div class="kbody" id="kbody"></div></div>
+  </div>
+
+  <div class="foot">大六壬正时课排盘 · 规则冻结版 v2 · 2026-10-14</div>
+</div>
+
+<script>
+/* 六壬排盘 · 历法层
+ * 输入：北京时间公历 (y,m,d,hh,mm)
+ * 输出：四柱干支、太阳黄经、月将
+ * 规则（用户定案）：23:00换日；不用真太阳时；节气交接时刻算下一个节气
+ */
+'use strict';
+
+const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+// 地支五行：0木1火2土3金4水
+const ZHI_WX = [4,2,0,0,2,1,1,2,3,3,2,4];
+const GAN_WX = [0,0,1,1,2,2,3,3,4,4];
+// 十干寄宫
+const JI_GONG = {0:2,1:4,2:5,4:5,3:7,5:7,6:8,7:10,8:11,9:1};
+
+/* 公历日期 -> JDN（整数，UTC正午） */
+function gregorianToJDN(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524;
+}
+
+/* Meeus 低精度太阳视黄经（度），输入 JD（UT） */
+function sunLongitude(jd) {
+  const n = jd - 2451545.0;
+  const L0 = 280.46646 + 0.98564736 * n;
+  const M = 357.52911 + 0.98560028 * n;
+  const Mr = M * Math.PI / 180;
+  const C = 1.914602 * Math.sin(Mr) + 0.019993 * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr);
+  const trueLon = L0 + C;
+  const omega = 125.04 - 0.052954 * n;
+  const appLon = trueLon - 0.00569 - 0.00478 * Math.sin(omega * Math.PI / 180);
+  return ((appLon % 360) + 360) % 360;
+}
+
+/* 北京时间 -> JD(UT) */
+function beijingToJD(y, m, d, hh, mm) {
+  const jdn = gregorianToJDN(y, m, d);
+  const utHours = (hh - 8) + mm / 60;
+  return (jdn - 0.5) + utHours / 24;
+}
+
+/* 日干支（23:00换日）。返回 {g, z} 下标 */
+function dayGanzhi(y, m, d, hh) {
+  let yy = y, mm = m, dd = d;
+  if (hh >= 23) {  // 23:00起算次日
+    dd += 1;
+    const dim = [0,31,28,31,30,31,30,31,31,30,31,30,31][mm];
+    const leap = (mm === 2) && ((yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0);
+    const maxD = (mm === 2 && leap) ? 29 : dim;
+    if (dd > maxD) { dd = 1; mm += 1; if (mm > 12) { mm = 1; yy += 1; } }
+  }
+  const jdn = gregorianToJDN(yy, mm, dd);
+  const idx = (((jdn + 49) % 60) + 60) % 60;  // 1900-01-01=甲戌日校准
+  return { g: idx % 10, z: idx % 12 };
+}
+
+/* 年干支。立春换年。返回 {g, z} */
+function yearGanzhi(y, m, d, hh, mm) {
+  const lambda = sunLongitude(beijingToJD(y, m, d, hh, mm));
+  // 立春黄经315°。若lambda<315且日期在2月立春之前，则属上一年
+  // 简化：用lambda判断。干支年从立春(315°)起。
+  // 计算当年立春对应的公历时刻较复杂，此处用近似：2月4日立春前后
+  // 精确做法：二分找当年lambda=315的时刻
+  const lichunJD = findJieqiJD(y, 315);
+  const nowJD = beijingToJD(y, m, d, hh, mm);
+  const yy = nowJD < lichunJD ? y - 1 : y;
+  const idx = (((yy - 4) % 60) + 60) % 60;
+  return { g: idx % 10, z: idx % 12 };
+}
+
+/* 二分查找某年黄经达到 targetDeg 的 JD（用于立春等） */
+function findJieqiJD(y, targetDeg) {
+  // targetDeg=315 -> 立春，约在2月3-5日
+  // 先估算：立春约2月4日
+  const approxDay = {315: 35, 330: 50, 345: 65}[targetDeg] || 35; // 年积日近似
+  let lo = beijingToJD(y, 1, 1, 0, 0) + approxDay - 5;
+  let hi = lo + 10;
+  const norm = (a) => ((a % 360) + 360) % 360;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    const lam = sunLongitude(mid);
+    // 判断lam在target的哪侧（处理0° wrap）
+    let diff = norm(lam - targetDeg);
+    if (diff > 180) diff -= 360;
+    if (diff < 0) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* 月建：0=寅月(正月)..11=丑月。由黄经定（节换月） */
+function yueJian(lambda) {
+  // 立春315°为寅月起点，每30°一月
+  const m = Math.floor((((lambda - 315) % 360) + 360) % 360 / 30);
+  return m; // 0=寅，1=卯...11=丑
+}
+
+/* 月干支。五虎遁。返回 {g, z} */
+function monthGanzhi(yearG, lambda) {
+  const jian = yueJian(lambda); // 0=寅月
+  const z = (jian + 2) % 12;    // 寅=2
+  const g = (((yearG % 5) * 2 + 2 + jian) % 10 + 10) % 10;
+  return { g, z };
+}
+
+/* 时辰地支（0=子..11=亥），23:00换日已在dayGanzhi处理，时辰按小时 */
+function shiChenZhi(hh) {
+  if (hh >= 23 || hh < 1) return 0;
+  return Math.floor((hh + 1) / 2);
+}
+
+/* 时干支。五鼠遁。dayG 日干下标，返回 {g, z} */
+function hourGanzhi(dayG, hh) {
+  const z = shiChenZhi(hh);
+  const g = (((dayG % 5) * 2 + z) % 10 + 10) % 10;
+  return { g, z };
+}
+
+/* 月将：由黄经定（中气换将）。返回地支下标 */
+function yueJiang(lambda) {
+  const k = Math.floor((((lambda % 360) + 360) % 360) / 30); // 0=春分段
+  return (((10 - k) % 12) + 12) % 12; // 戌酉申未午巳辰卯寅丑子亥
+}
+const YUEJIANG_NAME = ['神后','大吉','功曹','太冲','天罡','太乙','胜光','小吉','传送','从魁','河魁','登明'];
+
+/* 主入口：北京时间 -> {year,month,day,hour, lambda, yuejiang} 干支下标 */
+function sizhu(y, m, d, hh, mm) {
+  const jd = beijingToJD(y, m, d, hh, mm);
+  const lambda = sunLongitude(jd);
+  const day = dayGanzhi(y, m, d, hh);
+  const year = yearGanzhi(y, m, d, hh, mm);
+  const month = monthGanzhi(year.g, lambda);
+  const hour = hourGanzhi(day.g, hh);
+  const yj = yueJiang(lambda);
+  const sc = shiChenZhi(hh);
+  return { year, month, day, hour, lambda, yuejiang: yj, shichen: sc };
+}
+/* 六壬正时课 · 核心逻辑
+ * 依据《御定六壬直指》李峰点校本起例章（流程图v2定稿）
+ */
+'use strict';
+
+const CHONG = {0:6,6:0,1:7,7:1,2:8,8:2,3:9,9:3,4:10,10:4,5:11,11:5};
+// 刑：寅刑巳、巳刑申、申刑寅；丑刑戌、戌刑未、未刑丑；子刑卯、卯刑子；辰午酉亥自刑
+const XING = {2:5,5:8,8:2, 1:10,10:7,7:1, 0:3,3:0, 4:4,6:6,9:9,11:11};
+// 驿马
+const YIMA = {8:2,0:2,4:2, 2:8,6:8,10:8, 5:11,9:11,1:11, 11:5,3:5,7:5};
+// 天干合
+const HE = {0:5,5:0,1:6,6:1,2:7,7:2,3:8,8:3,4:9,9:4};
+// 三合下一位（别责阴日）
+const SANHE_NEXT = {11:3,3:7,7:11, 5:9,9:1,1:5, 8:0,0:4,4:8, 2:6,6:10,10:2};
+const YANG_GAN = new Set([0,2,4,6,8]);
+const YANG_ZHI = new Set([0,2,4,6,8,10]);
+const MENG = new Set([2,8,5,11]);  // 寅申巳亥
+const ZHONG = new Set([0,6,3,9]);  // 子午卯酉
+
+function ke(a, b) { // a克b？0木1火2土3金4水
+  return (a===0&&b===2)||(a===2&&b===4)||(a===4&&b===1)||(a===1&&b===3)||(a===3&&b===0);
+}
+function wxOf(god) { // god: {t:'g'|'z', v}
+  return god.t==='g' ? GAN_WX[god.v] : ZHI_WX[god.v];
+}
+function xiangbi(g, u) { // 日干与上神相比（阴阳）
+  return YANG_GAN.has(g) === YANG_ZHI.has(u);
+}
+
+/* 天盘：月将M加占时T，顺布。返回tp[12]，tp[P]=地盘P宫的天盘支 */
+function tianpan(M, T) {
+  const tp = [];
+  for (let P=0; P<12; P++) tp[P] = (((M + (P - T)) % 12) + 12) % 12;
+  return tp;
+}
+
+/* 四课。返回 [{up, down:{t,v}} x4] */
+function sikao(g, z, tp) {
+  const jg = JI_GONG[g];
+  const u1 = tp[jg];
+  const u2 = tp[u1];
+  const u3 = tp[z];
+  const u4 = tp[u3];
+  return [
+    {up:u1, down:{t:'g', v:g}},
+    {up:u2, down:{t:'z', v:u1}},
+    {up:u3, down:{t:'z', v:z}},
+    {up:u4, down:{t:'z', v:u3}},
+  ];
+}
+/* 课的克关系：'xiazei'下贼上 / 'shangke'上克下 / null */
+function keRel(up, down) {
+  const wu = ZHI_WX[up], wd = wxOf(down);
+  if (ke(wd, wu)) return 'xiazei';
+  if (ke(wu, wd)) return 'shangke';
+  return null;
+}
+
+/* 贼克系取初传（含涉害）。返回 {first, name} */
+function zeikeFirst(g, tp, ks) {
+  const rels = ks.map(k => keRel(k.up, k.down));
+  const A = [], B = [];
+  rels.forEach((r,i)=>{ if(r==='xiazei')A.push(i); if(r==='shangke')B.push(i); });
+  const pickXB = (idxs) => {
+    const uniq = [...new Set(idxs.map(i=>ks[i].up))];
+    if (uniq.length===1) return uniq[0];
+    const xb = uniq.filter(u=>xiangbi(g,u));
+    return xb[0]; // 已证恒唯一（贼克门内或入涉害，此处为相比唯一分支）
+  };
+  if (A.length>=1) {
+    if (A.length===1) {
+      return { first: ks[A[0]].up, name: B.length===0?'始入':'重审' };
+    }
+    const uniq = [...new Set(A.map(i=>ks[i].up))];
+    const xb = uniq.filter(u=>xiangbi(g,u));
+    if (xb.length===1) {
+      return { first: xb[0], name: B.length>=2?'知一':'比用' };
+    }
+    return shehai(g, tp, ks, A, 'xiazei');
+  } else {
+    if (B.length===1) {
+      return { first: ks[B[0]].up, name: '元首' };
+    }
+    const uniq = [...new Set(B.map(i=>ks[i].up))];
+    const xb = uniq.filter(u=>xiangbi(g,u));
+    if (xb.length===1) {
+      return { first: xb[0], name: '知一' };
+    }
+    return shehai(g, tp, ks, B, 'shangke');
+  }
+}
+
+/* 涉害。idxs: 相比不决的课序号；origin: 'xiazei'|'shangke'。返回 {first, name} */
+function shehai(g, tp, ks, idxs, origin) {
+  const cands = [...new Set(idxs.map(i=>ks[i].up))];
+  const depths = {};
+  for (const X of cands) {
+    const P0 = tp.indexOf(X);
+    let d = 0;
+    for (let P=P0; ; P=(P+1)%12) {
+      const gods = [{t:'z', v:P}];
+      for (let G=0; G<10; G++) if (JI_GONG[G]===P) gods.push({t:'g', v:G});
+      for (const god of gods) {
+        if (origin==='xiazei') { if (ke(wxOf(god), ZHI_WX[X])) d++; }
+        else { if (ke(ZHI_WX[X], wxOf(god))) d++; }
+      }
+      if (P===X) break;
+    }
+    depths[X]=d;
+  }
+  const maxD = Math.max(...Object.values(depths));
+  const tied = cands.filter(X=>depths[X]===maxD);
+  if (tied.length===1) return { first: tied[0], name:'涉害' };
+  // 见机/察微/缀瑕
+  for (const X of tied) if (MENG.has(tp.indexOf(X))) return { first:X, name:'见机' };
+  for (const X of tied) if (ZHONG.has(tp.indexOf(X))) return { first:X, name:'察微' };
+  const isYang = g%2===0;
+  return { first: isYang?ks[0].up:ks[2].up, name:'缀瑕' };
+}
+
+/* 伏吟。返回 {chuan:[初,中,末], name} */
+function fuyin(g, z, tp) {
+  const ks = sikao(g, z, tp);
+  const isYang = g%2===0;
+  const youke = ks.some(k=>keRel(k.up,k.down));
+  let first, zhong, mo, name;
+  if (youke) {
+    // 不虞
+    first = ks[0].up; name='不虞';
+    zhong = (XING[first]===first) ? ks[2].up : XING[first];
+    mo = (XING[zhong]===zhong) ? CHONG[zhong] : XING[zhong];
+  } else {
+    first = isYang ? ks[0].up : ks[2].up;
+    name = isYang ? '自任' : '自信';
+    zhong = (XING[first]===first) ? (isYang?ks[2].up:ks[0].up) : XING[first];
+    if (XING[zhong]===zhong) { mo = CHONG[zhong]; name='杜传'; }
+    else mo = XING[zhong];
+  }
+  return { chuan:[first,zhong,mo], name };
+}
+
+/* 反吟。返回 {chuan, name} */
+function fanyin(g, z, tp) {
+  const ks = sikao(g, z, tp);
+  const youke = ks.some(k=>keRel(k.up,k.down));
+  let first, zhong, mo, name;
+  if (youke) {
+    const r = zeikeFirst(g, tp, ks);
+    first = r.first; name='无依';
+    zhong = tp[first]; mo = tp[zhong];
+  } else {
+    first = YIMA[z]; name='井栏射'; // 又名无亲格
+    zhong = ks[2].up; mo = ks[0].up;
+  }
+  return { chuan:[first,zhong,mo], name };
+}
+
+/* 八专。返回 {chuan, name} */
+function bazhuan(g, tp, ks) {
+  const isYang = g%2===0;
+  const ganShang = ks[0].up;
+  let first;
+  if (isYang) first = (ganShang+2)%12;
+  else first = (((ks[3].up-2)%12)+12)%12;
+  return { chuan:[first, ganShang, ganShang], name:'八专' };
+}
+
+/* 别责/昴星。返回 {chuan, name} */
+function biezeMaoxing(g, z, tp, ks) {
+  const isYang = g%2===0;
+  const ups = ks.map(k=>k.up);
+  if (new Set(ups).size===4) {
+    // 昴星
+    if (isYang) return { chuan:[tp[9], ks[2].up, ks[0].up], name:'虎视' };
+    return { chuan:[9, ks[0].up, ks[2].up], name:'冬蛇掩目' };
+  }
+  // 别责
+  let first;
+  if (isYang) first = tp[JI_GONG[HE[g]]];
+  else first = SANHE_NEXT[z];
+  const gs = ks[0].up;
+  return { chuan:[first, gs, gs], name:'芜淫' };
+}
+
+/* 取三传。返回 {chuan:[初,中,末], name} */
+function sanchuan(g, z, M, T, tp) {
+  if (M===T) return fuyin(g,z,tp);
+  if (CHONG[M]===T) return fanyin(g,z,tp);
+  const ks = sikao(g, z, tp);
+  const hasKe = ks.some(k=>keRel(k.up,k.down));
+  if (JI_GONG[g]===z && !hasKe) return bazhuan(g,tp,ks);
+  if (hasKe) {
+    const r = zeikeFirst(g,tp,ks);
+    const zhong = tp[r.first], mo = tp[zhong];
+    return { chuan:[r.first,zhong,mo], name:r.name };
+  }
+  // 遥克
+  const ups = ks.map(k=>k.up);
+  const wg = GAN_WX[g];
+  const shenKe=[...new Set(ups.filter(u=>ke(ZHI_WX[u],wg)))];
+  const riKe=[...new Set(ups.filter(u=>ke(wg,ZHI_WX[u])))];
+  const pickXB=(cands)=>{
+    const u=[...new Set(cands)];
+    if(u.length===1)return u[0];
+    return u.filter(x=>xiangbi(g,x))[0];
+  };
+  if (shenKe.length>0) {
+    const f=pickXB(shenKe), zh=tp[f];
+    return { chuan:[f,zh,tp[zh]], name:'蒿矢' };
+  }
+  if (riKe.length>0) {
+    const f=pickXB(riKe), zh=tp[f];
+    return { chuan:[f,zh,tp[zh]], name:'弹射' };
+  }
+  return biezeMaoxing(g,z,tp,ks);
+}
+
+/* 十二天将。返回 {guiren, shun, map}，map[天盘支]=将名 */
+const JIANG = ['贵人','螣蛇','朱雀','六合','勾陈','青龙','天空','白虎','太常','玄武','太阴','天后'];
+const YANG_GUI = {0:7,1:8,2:9,3:11,4:1,5:0,6:1,7:2,8:3,9:5};   // 甲未乙申丙酉丁亥戊丑己子庚丑辛寅壬卯癸巳
+const YIN_GUI  = {0:1,1:0,2:11,3:9,4:7,5:8,6:7,7:6,8:5,9:3};   // 甲丑乙子丙亥丁酉戊未己申庚未辛午壬巳癸卯
+function tianjiang(g, shichen, tp) {
+  const isDay = shichen>=2 && shichen<=7; // 卯~申
+  const guiren = isDay ? YANG_GUI[g] : YIN_GUI[g];
+  const P = tp.indexOf(guiren);
+  const shun = [11,0,1,2,3,4].includes(P); // 亥子丑寅卯辰
+  const map = {};
+  for (let i=0;i<12;i++) {
+    const X = shun ? (guiren+i)%12 : (((guiren-i)%12)+12)%12;
+    map[X]=JIANG[i];
+  }
+  return { guiren, shun, map, isDay };
+}
+
+/* 旬空。返回 [空1, 空2] */
+function xunkong(g, z) {
+  const shou = (((z-g)%12)+12)%12;
+  return [(shou+10)%12, (shou+11)%12];
+}
+/* 三传遁干。返回 [干下标|null x3] */
+function dungang(g, z, chuan) {
+  const shou = (((z-g)%12)+12)%12;
+  const xk = xunkong(g,z);
+  return chuan.map(B=>{
+    if (xk.includes(B)) return null;
+    return (((B-shou)%12)+12)%12; // <10
+  });
+}
+
+/* 主入口：日干支(g,z)、月将M、占时T -> 完整课 */
+function paipan(g, z, M, T) {
+  const tp = tianpan(M,T);
+  const ks = sikao(g,z,tp);
+  const sc = sanchuan(g,z,M,T,tp);
+  const tj = tianjiang(g,T,tp);
+  const xk = xunkong(g,z);
+  const dg = dungang(g,z,sc.chuan);
+  // 八专附加格名
+  let extra='';
+  if (sc.name==='八专') {
+    if (sc.chuan[0]===sc.chuan[1]) extra='独足';
+    const yinSi=new Set(['天后','六合','玄武']);
+    if (sc.chuan.some(b=>yinSi.has(tj.map[b]))) extra+=(extra?'+':'')+'帷薄不修';
+  }
+  return { tp, ks, sc, tj, xk, dg, extra,
+    fuyin: M===T, fanyin: CHONG[M]===T };
+}
+</script>
+<script>
+function go(){
+  const dv = document.getElementById('d').value;
+  const tv = document.getElementById('t').value;
+  if(!dv || !tv){ alert('请填写完整日期与时间'); return; }
+  const [y,m,d] = dv.split('-').map(Number);
+  const [hh,mm] = tv.split(':').map(Number);
+  const bz = Number(document.getElementById('bz').value);
+
+  const sz = sizhu(y,m,d,hh,mm);
+  const r = paipan(sz.day.g, sz.day.z, sz.yuejiang, sz.shichen);
+
+  const G=(i)=>GAN[i], Zz=(i)=>ZHI[i];
+  const gz=(g,z)=>G(g)+Zz(z);
+
+  // 基本信息
+  document.getElementById('meta').innerHTML =
+    `<span>公历 <b>${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</b></span>`+
+    `<span>四柱 <b>${gz(sz.year.g,sz.year.z)} ${gz(sz.month.g,sz.month.z)} ${gz(sz.day.g,sz.day.z)} ${gz(sz.hour.g,sz.hour.z)}</b></span>`+
+    `<span>月将 <b>${Zz(sz.yuejiang)}（${YUEJIANG_NAME[sz.yuejiang]}）</b></span>`+
+    `<span>占时 <b>${Zz(sz.shichen)}时</b></span>`+
+    `<span>旬空 <b>${r.xk.map(Zz).join('、')}</b></span>`+
+    `<span>本命 <b>${Zz(bz)}</b></span>`;
+
+  // 天地盘
+  const order=[5,6,7,8, 9,10, 11,0,1,2, 3,4]; // 巳午未申酉戌亥子丑寅卯辰（顺盘面）
+  const gridPos={5:[0,0],6:[0,1],7:[0,2],8:[0,3],9:[1,3],10:[2,3],11:[3,3],0:[3,2],1:[3,1],2:[3,0],3:[2,0],4:[1,0]};
+  let cells='';
+  const posMap={};
+  order.forEach(P=>{ posMap[gridPos[P].join(',')]=P; });
+  for(let rr=0;rr<4;rr++)for(let cc=0;cc<4;cc++){
+    const key=rr+','+cc;
+    if(posMap[key]===undefined){
+      if(rr===1&&cc===1) cells+=`<div class="cell center"><div class="mj">${Zz(sz.yuejiang)}将加${Zz(sz.shichen)}时</div><div class="tm">${r.fuyin?'伏吟':(r.fanyin?'反吟':'')}</div></div>`;
+      else cells+='<div class="cell center"></div>';
+      continue;
+    }
+    const P=posMap[key], tpz=r.tp[P], jiang=r.tj.map[tpz];
+    const isXk = r.xk.includes(tpz);
+    cells+=`<div class="cell"><span class="dp">${Zz(P)}</span><span class="jiang">${jiang}</span><span class="tpz${isXk?' xk':''}">${Zz(tpz)}</span></div>`;
+  }
+  document.getElementById('pan').innerHTML=cells;
+
+  // 四课
+  const keName=['一','二','三','四'];
+  let sk=`<tr><th></th><th>上神（天将）</th><th>下神</th></tr>`;
+  r.ks.forEach((k,i)=>{
+    const upJ=r.tj.map[k.up];
+    const down = k.down.t==='g' ? G(k.down.v) : Zz(k.down.v);
+    sk+=`<tr><td>第${keName[i]}课</td><td><span class="jiangtag">${upJ}</span> <span class="big">${Zz(k.up)}</span></td><td class="big">${down}</td></tr>`;
+  });
+  document.getElementById('sike').innerHTML=sk;
+
+  // 三传
+  const chName=['初传','中传','末传'];
+  let sct=`<tr><th></th><th>遁干</th><th>传支（天将）</th><th>旬空</th></tr>`;
+  r.sc.chuan.forEach((b,i)=>{
+    const dg=r.dg[i], jiang=r.tj.map[b], isXk=r.xk.includes(b);
+    sct+=`<tr><td>${chName[i]}</td><td class="big">${dg===null?'—':G(dg)}</td>`+
+         `<td><span class="jiangtag">${jiang}</span> <span class="big">${Zz(b)}</span></td>`+
+         `<td>${isXk?'空':'　'}</td></tr>`;
+  });
+  document.getElementById('sanchuan').innerHTML=sct;
+
+  // 课体
+  document.getElementById('kbody').innerHTML =
+    `${r.sc.name}课<small>${r.extra?('兼 '+r.extra):''}${r.fuyin?' · 伏吟':''}${r.fanyin?' · 反吟':''}</small>`;
+
+  document.getElementById('out').style.display='block';
+  document.getElementById('out').scrollIntoView({behavior:'smooth'});
+}
+window.addEventListener('load', ()=>{ /* 不自动起课，待用户输入 */ });
+</script>
+</body>
+</html>
