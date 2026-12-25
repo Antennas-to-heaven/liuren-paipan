@@ -541,7 +541,7 @@ function invalid(field, message){
   field.focus();
 }
 
-function go(){
+function go(updateUrl = true){
   byId('error').textContent = '';
   fields.forEach(field => field.removeAttribute('aria-invalid'));
   const dv = dateInput.value;
@@ -621,6 +621,7 @@ function go(){
   byId('copy').focus({preventScroll:true});
   byId('out').scrollIntoView();
 
+  if(!updateUrl) return;
   const url = new URL(location.href);
   if(url.hash.startsWith('#chart?')) url.hash = '';
   fields.forEach(field => url.searchParams.set(field.id, field.value));
@@ -666,11 +667,21 @@ byId('chart').addEventListener('submit', event => {
   go();
 });
 
-const params = new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
-if(fields.some(field => params.has(field.id))){
-  fields.forEach(field => field.value = params.get(field.id) || '');
-  go();
+function restoreChart(){
+  const params = new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
+  if(fields.some(field => params.has(field.id))){
+    fields.forEach(field => field.value = params.get(field.id) || '');
+    go(false);
+  } else {
+    byId('out').style.display = 'none';
+  }
 }
+window.addEventListener('hashchange', event => {
+  if(location.hash.startsWith('#chart?') || new URL(event.oldURL).hash.startsWith('#chart?')){
+    restoreChart();
+  }
+});
+restoreChart();
 </script>
 </body>
 </html>
