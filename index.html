@@ -48,7 +48,37 @@
   .kbody { font-size:22px; text-align:center; letter-spacing:10px; padding:8px 0 2px; }
   .kbody small { font-size:13px; letter-spacing:2px; color:#8a7a5f; display:block; margin-top:6px; }
   .foot { text-align:center; font-size:12px; color:#a08c66; margin:22px 0 8px; }
-  @media (max-width:560px){ .cell{min-height:74px;} .cell .tpz{font-size:24px;} }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  #error, #feedback { color:var(--accent); }
+  .actions { text-align:center; }
+  .actions textarea { width:100%; font:inherit; }
+  .cell.center:not(:empty) { grid-area:2 / 2 / 4 / 4; text-align:center; }
+  .cell.center:empty { display:none; }
+  @media screen and (max-width:560px) {
+    body { padding:8px; }
+    .card { padding:12px 10px; }
+    .frow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .fld { min-width:0; }
+    .fld input, .fld select { min-width:0; width:100%; padding:6px 3px; }
+    .fld input, .fld select, button.go { height:44px; }
+    button.go { padding:6px 14px; }
+    .pan { gap:3px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .cell { min-height:74px; padding:14px 0 3px; }
+    .cell .dp { top:0; left:3px; }
+    .cell .tpz { font-size:24px; }
+    table.ke th, table.ke td { padding:6px 2px; }
+  }
+  @media screen and (max-width:380px) {
+    .frow { grid-template-columns:minmax(0,1fr); }
+  }
+  @media print {
+    .wrap > :not(#out), .actions, .hint { display:none; }
+    body { background:white; padding:0; line-height:1.3; }
+    .card { break-inside:avoid; box-shadow:none; margin:6px 0; padding:6px; }
+    .card h2 { margin-bottom:4px; padding:0; }
+    .cell { min-height:64px; padding:2px; }
+    table.ke th, table.ke td { padding:2px; }
+  }
 </style>
 </head>
 <body>
@@ -56,25 +86,31 @@
   <h1>大六壬正时课</h1>
   <div class="sub">依《御定六壬直指》李峰点校本起例 · 只起课、不加断语</div>
 
-  <div class="card">
+  <form class="card" id="chart" novalidate>
     <h2>起 课</h2>
     <div class="frow">
-      <div class="fld"><label>公历日期</label><input type="date" id="d" value="2026-10-14"></div>
-      <div class="fld"><label>时间（24小时）</label><input type="time" id="t" value="20:22"></div>
-      <div class="fld"><label>求测者出生年支</label>
-        <select id="bz">
+      <div class="fld"><label for="d">公历日期</label><input type="date" id="d" aria-label="公历日期" required value="2026-10-14"></div>
+      <div class="fld"><label for="t">时间（24小时）</label><input type="time" id="t" aria-label="时间（24小时）" required value="20:22"></div>
+      <div class="fld"><label for="bz">求测者出生年支</label>
+        <select id="bz" aria-label="求测者出生年支" required>
           <option value="0">子</option><option value="1">丑</option><option value="2">寅</option>
           <option value="3">卯</option><option value="4">辰</option><option value="5">巳</option>
           <option value="6">午</option><option value="7">未</option><option value="8">申</option>
           <option value="9">酉</option><option value="10">戌</option><option value="11">亥</option>
         </select>
       </div>
-      <div class="fld"><label>&nbsp;</label><button class="go" onclick="go()">起课</button></div>
+      <button class="go" type="submit" aria-label="起课">起课</button>
     </div>
+    <div id="error" role="alert"></div>
     <div class="hint">23:00起算次日子时；节气交接时刻算入下一个节气；不排神煞；遁干用旬遁法。</div>
-  </div>
+  </form>
 
   <div id="out" style="display:none">
+    <div class="actions">
+      <button class="go" type="button" id="copy" aria-label="复制排盘结果">复制排盘结果</button>
+      <div id="feedback" role="status"></div>
+      <textarea id="plain" aria-label="排盘结果纯文本" rows="10" readonly hidden></textarea>
+    </div>
     <div class="card"><h2>基本信息</h2><div class="meta" id="meta"></div></div>
     <div class="card"><h2>天地盘</h2><div class="pan" id="pan"></div>
       <div class="hint" style="text-align:center">外层为天盘（附天将），位置为地盘宫；旬空地支以灰色示之。</div></div>
@@ -494,13 +530,31 @@ function paipan(g, z, M, T) {
 }
 </script>
 <script>
-function go(){
-  const dv = document.getElementById('d').value;
-  const tv = document.getElementById('t').value;
-  if(!dv || !tv){ alert('请填写完整日期与时间'); return; }
+const byId = id => document.getElementById(id);
+const fields = [byId('d'), byId('t'), byId('bz')];
+const [dateInput, timeInput, birthInput] = fields;
+
+function invalid(field, message){
+  byId('out').style.display = 'none';
+  byId('error').textContent = message;
+  field.setAttribute('aria-invalid','true');
+  field.focus();
+}
+
+function go(updateUrl = true){
+  byId('error').textContent = '';
+  fields.forEach(field => field.removeAttribute('aria-invalid'));
+  const dv = dateInput.value;
+  const tv = timeInput.value;
+  if(!dv || !dateInput.validity.valid)
+    return invalid(dateInput, '请填写有效的公历日期，检查月份和天数。');
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(tv))
+    return invalid(timeInput, '请填写有效的时间（00:00 至 23:59）。');
+  if(!birthInput.value)
+    return invalid(birthInput, '请选择求测者出生年支。');
   const [y,m,d] = dv.split('-').map(Number);
   const [hh,mm] = tv.split(':').map(Number);
-  const bz = Number(document.getElementById('bz').value);
+  const bz = Number(birthInput.value);
 
   const sz = sizhu(y,m,d,hh,mm);
   const r = paipan(sz.day.g, sz.day.z, sz.yuejiang, sz.shichen);
@@ -561,10 +615,73 @@ function go(){
   document.getElementById('kbody').innerHTML =
     `${r.sc.name}课<small>${r.extra?('兼 '+r.extra):''}${r.fuyin?' · 伏吟':''}${r.fanyin?' · 反吟':''}</small>`;
 
-  document.getElementById('out').style.display='block';
-  document.getElementById('out').scrollIntoView({behavior:'smooth'});
+  byId('feedback').textContent = '';
+  byId('plain').hidden = true;
+  byId('out').style.display='block';
+  byId('copy').focus({preventScroll:true});
+  byId('out').scrollIntoView();
+
+  if(!updateUrl) return;
+  const url = new URL(location.href);
+  if(url.hash.startsWith('#chart?')) url.hash = '';
+  fields.forEach(field => url.searchParams.set(field.id, field.value));
+  try {
+    history.replaceState(null, '', url);
+  } catch {
+    // 部分浏览器不允许 file: 页面改写查询参数。
+    location.hash = 'chart?' + url.searchParams.toString();
+  }
 }
-window.addEventListener('load', ()=>{ /* 不自动起课，待用户输入 */ });
+
+function tableText(id, title){
+  return Array.from(byId(id).rows, (row, i) =>
+    Array.from(row.cells, (cell, j) =>
+      i === 0 && j === 0 ? title : cell.textContent.trim()
+    ).join('｜')
+  ).join('\n');
+}
+
+byId('copy').addEventListener('click', async () => {
+  const text = [
+    '大六壬正时课',
+    ...Array.from(byId('meta').children, item => item.textContent),
+    '', tableText('sike','四课'), '', tableText('sanchuan','三传'),
+    '课体 ' + byId('kbody').innerText
+  ].join('\n');
+  const plain = byId('plain');
+  try {
+    await navigator.clipboard.writeText(text);
+    plain.hidden = true;
+    byId('feedback').textContent = '排盘结果已复制。';
+  } catch {
+    plain.value = text;
+    plain.hidden = false;
+    plain.focus();
+    plain.select();
+    byId('feedback').textContent = '无法自动复制，请手动复制已选中的排盘结果。';
+  }
+});
+
+byId('chart').addEventListener('submit', event => {
+  event.preventDefault();
+  go();
+});
+
+function restoreChart(){
+  const params = new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
+  if(fields.some(field => params.has(field.id))){
+    fields.forEach(field => field.value = params.get(field.id) || '');
+    go(false);
+  } else {
+    byId('out').style.display = 'none';
+  }
+}
+window.addEventListener('hashchange', event => {
+  if(location.hash.startsWith('#chart?') || new URL(event.oldURL).hash.startsWith('#chart?')){
+    restoreChart();
+  }
+});
+restoreChart();
 </script>
 </body>
 </html>
