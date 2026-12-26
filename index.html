@@ -579,12 +579,23 @@ function fillNow(){
   timeInput.value = pad(now.getHours()) + ':' + pad(now.getMinutes());
 }
 
-const stored = readLocal(historyKey);
-let records = Array.isArray(stored) ? stored.filter(item =>
-  item && typeof item.date === 'string' && typeof item.time === 'string' &&
-  Number.isInteger(item.birth) && ZHI[item.birth] &&
-  typeof item.pillars === 'string' && typeof item.type === 'string'
-).slice(0,20) : [];
+function loadHistory(fallback = []){
+  const stored = readLocal(historyKey);
+  if(!Array.isArray(stored)) return fallback;
+  return stored.filter(item =>
+    item && typeof item.date === 'string' && typeof item.time === 'string' &&
+    Number.isInteger(item.birth) && ZHI[item.birth] &&
+    typeof item.pillars === 'string' && typeof item.type === 'string'
+  ).slice(0,20);
+}
+
+let records = loadHistory();
+window.addEventListener('storage', event => {
+  if(event.key === historyKey || event.key === null){
+    records = loadHistory();
+    renderHistory();
+  }
+});
 
 function renderHistory(){
   byId('recent').hidden = !records.length;
@@ -693,6 +704,7 @@ function go(updateUrl = true){
   ].join('\n');
 
   if(updateUrl){
+    records = loadHistory(records);
     records.unshift({date:dv, time:tv, birth:bz, pillars, type});
     records = records.slice(0,20);
     saveLocal(historyKey, records);
