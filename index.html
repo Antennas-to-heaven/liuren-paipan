@@ -5,79 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>大六壬正时课排盘</title>
 <style>
-  :root { --ink:#2b2118; --paper:#f7f1e5; --accent:#8c2f1b; --line:#c9b896; }
+  :root { --ink:#2a211b; --paper:#f8f2e5; --accent:#982f20; --line:#c9b694; --brown:#796246; }
   * { box-sizing:border-box; }
-  body { font-family:"Songti SC","STSong","SimSun",serif; background:var(--paper); color:var(--ink);
-         margin:0; padding:20px; line-height:1.6; }
-  .wrap { max-width:860px; margin:0 auto; }
-  h1 { text-align:center; font-size:26px; letter-spacing:8px; color:var(--accent); margin:10px 0 4px; }
-  .sub { text-align:center; color:#8a7a5f; font-size:13px; margin-bottom:18px; }
-  .card { background:#fffdf7; border:1px solid var(--line); border-radius:10px;
-          padding:16px 18px; margin:14px 0; box-shadow:0 1px 4px rgba(0,0,0,.06); }
-  .card h2 { font-size:17px; margin:0 0 10px; color:var(--accent); letter-spacing:3px;
-             border-bottom:1px solid var(--line); padding-bottom:6px; }
-  .frow { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:end; }
-  .fld { display:flex; flex-direction:column; gap:4px; }
-  .fld label { font-size:13px; color:#8a7a5f; }
-  .fld input, .fld select { font-family:inherit; font-size:16px; padding:7px 10px;
-      border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
-  button.go { font-family:inherit; font-size:17px; letter-spacing:6px; padding:9px 34px;
-      background:var(--accent); color:#fdf6e3; border:none; border-radius:8px; cursor:pointer; }
-  button.go:hover { filter:brightness(1.08); }
-  .hint { font-size:12.5px; color:#8a7a5f; margin-top:8px; }
-  /* 式盘 */
-  .pan { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; max-width:520px; margin:6px auto; }
-  .cell { border:1px solid var(--line); border-radius:8px; background:#fffdf7;
-          min-height:86px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-          padding:6px 4px; position:relative; }
-  .cell .dp { position:absolute; top:4px; left:8px; font-size:11px; color:#a08c66; }
-  .cell .jiang { font-size:12px; color:var(--accent); min-height:18px; }
-  .cell .tpz { font-size:30px; font-weight:bold; line-height:1.25; }
-  .cell .tpz.xk { color:#b0a58c; }
-  .cell.center { border:none; background:transparent; box-shadow:none; }
-  .cell.center .mj { font-size:15px; color:var(--accent); }
-  .cell.center .tm { font-size:12px; color:#8a7a5f; margin-top:4px; }
-  /* 四课三传 */
-  table.ke { width:100%; border-collapse:collapse; font-size:16px; }
-  table.ke th, table.ke td { border:1px solid var(--line); padding:8px 6px; text-align:center; }
-  table.ke th { background:#f3ead6; font-weight:normal; color:#8a7a5f; font-size:13px; }
-  .jiangtag { font-size:12px; color:var(--accent); }
-  .big { font-size:20px; font-weight:bold; }
-  .meta { display:flex; flex-wrap:wrap; gap:8px 26px; font-size:15px; }
-  .meta b { color:var(--accent); }
-  .kbody { font-size:22px; text-align:center; letter-spacing:10px; padding:8px 0 2px; }
-  .kbody small { font-size:13px; letter-spacing:2px; color:#8a7a5f; display:block; margin-top:6px; }
-  .foot { text-align:center; font-size:12px; color:#a08c66; margin:22px 0 8px; }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-  #error, #feedback { color:var(--accent); }
-  .actions { text-align:center; }
-  .actions textarea { width:100%; font:inherit; }
-  .cell.center:not(:empty) { grid-area:2 / 2 / 4 / 4; text-align:center; }
-  .cell.center:empty { display:none; }
-  @media screen and (max-width:560px) {
-    body { padding:8px; }
-    .card { padding:12px 10px; }
+  body { margin:0; padding:32px 12px; color:var(--ink); background:var(--paper);
+    font:16px/1.6 "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif; }
+  .wrap { max-width:820px; margin:auto; text-align:center; }
+  h1 { font-size:clamp(25px,5vw,36px); letter-spacing:.42em; margin:0; font-weight:600; }
+  h1::after { content:"六壬"; display:inline-block; writing-mode:vertical-rl; vertical-align:middle;
+    font-size:13px; line-height:1.35; letter-spacing:2px; padding:3px 1px 1px;
+    color:var(--accent); border:2px solid; border-radius:3px; transform:rotate(4deg); }
+  .sub, .hint, .foot, label, small { font-size:13px; color:var(--brown); }
+  form, #recent { margin:22px auto; padding:18px 0; border-block:1px solid var(--line); }
+  .frow { display:flex; gap:14px; justify-content:center; align-items:end; }
+  .fld { display:grid; text-align:left; gap:4px; min-width:0; }
+  input, select, button, textarea { font:inherit; color:inherit; }
+  input, select { width:100%; min-width:0; height:42px; background:#fffaf0; padding:4px 8px;
+    border:1px solid var(--line); border-radius:3px; }
+  button { cursor:pointer; padding:0; color:var(--accent); background:none; border:none; }
+  button:hover { text-decoration:underline; }
+  .go { background:var(--accent); color:#fffaf0; letter-spacing:.3em; border-radius:3px;
+    padding:0 1.2em 0 1.5em; min-height:42px; }
+  .hint { margin-top:10px; }
+  #now, #clear { font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+  #now { margin-right:12px; }
+  :focus-visible:not(#out) { outline:2px solid var(--accent); outline-offset:3px; }
+  #error, #feedback, .jiang { color:var(--accent); }
+  #out { outline:none; padding-top:8px; scroll-margin-top:12px; }
+  #meta { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 1.4em;
+    color:var(--brown); font-size:15px; }
+  #meta span { white-space:nowrap; }
+  #kbody { margin:6px 0 22px; color:var(--brown); font-size:13px; }
+  #kbody time { margin-right:1em; }
+  .pan { width:min(100%,556px); aspect-ratio:1; margin:auto; display:grid;
+    grid-template:repeat(4,1fr) / repeat(4,1fr); border:1px solid var(--ink);
+    outline:1px solid var(--ink); outline-offset:4px; }
+  .cell { position:relative; display:grid; place-content:center; border:.5px solid var(--line); }
+  .dp { position:absolute; bottom:2%; right:6%; font-size:clamp(11px,2.4vw,15px); color:var(--brown); }
+  .jiang { font-size:clamp(13px,2.8vw,17px); letter-spacing:.12em; padding-left:.12em; }
+  .tpz { font-size:clamp(28px,8vw,54px); line-height:1.24; }
+  .center { grid-area:2 / 2 / 4 / 4; border:1px solid var(--brown); }
+  .center b { font-size:clamp(32px,9vw,62px); line-height:1.35; font-weight:500; }
+  .center span { color:var(--accent); font-size:clamp(17px,4vw,24px); letter-spacing:.35em; padding-left:.35em; }
+  .center small { margin-top:6px; }
+  #sike, #sanchuan { margin:42px auto; font-size:clamp(28px,6vw,38px); line-height:1.34; }
+  #sike { display:flex; flex-direction:row-reverse; max-width:460px; }
+  #sike div { flex:1; display:grid; }
+  #sike .jiang { margin-bottom:6px; }
+  #sanchuan div { display:grid; grid-template-columns:2em 1.5em 2em; align-items:center; justify-content:center; }
+  .actions textarea { width:100%; }
+  #recent h2 { font-size:18px; margin:0; font-weight:500; letter-spacing:.15em; }
+  #recent ol { list-style:none; padding:0; margin:8px auto; max-width:620px; }
+  #recent li + li { border-top:1px dotted var(--line); }
+  #recent li button { width:100%; padding:10px 0; color:var(--ink); font-size:15px;
+    display:flex; flex-wrap:wrap; justify-content:center; gap:0 1em; }
+  #recent span:first-child { color:var(--brown); }
+  @media screen and (max-width:640px) {
+    body { padding-top:18px; }
     .frow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .fld { min-width:0; }
-    .fld input, .fld select { min-width:0; width:100%; padding:6px 3px; }
-    .fld input, .fld select, button.go { height:44px; }
-    button.go { padding:6px 14px; }
-    .pan { gap:3px; grid-template-columns:repeat(4,minmax(0,1fr)); }
-    .cell { min-height:74px; padding:14px 0 3px; }
-    .cell .dp { top:0; left:3px; }
-    .cell .tpz { font-size:24px; }
-    table.ke th, table.ke td { padding:6px 2px; }
+    input, select { padding:4px 2px; }
+    .hint { text-align:left; }
+    #meta { font-size:14px; gap:3px 12px; }
+    #kbody small { display:block; }
+    #sike, #sanchuan { margin:30px auto; }
+    #recent span:first-child { width:100%; }
   }
-  @media screen and (max-width:380px) {
+  @media screen and (max-width:360px) {
     .frow { grid-template-columns:minmax(0,1fr); }
   }
   @media print {
-    .wrap > :not(#out), .actions, .hint { display:none; }
-    body { background:white; padding:0; line-height:1.3; }
-    .card { break-inside:avoid; box-shadow:none; margin:6px 0; padding:6px; }
-    .card h2 { margin-bottom:4px; padding:0; }
-    .cell { min-height:64px; padding:2px; }
-    table.ke th, table.ke td { padding:2px; }
+    .wrap > :not(#out), .actions { display:none; }
+    body { background:white; padding:0; }
+    .pan { width:104mm; }
+    .tpz, .center b { font-size:32px; }
+    #sike, #sanchuan { margin:6mm auto; font-size:26px; }
   }
 </style>
 </head>
@@ -86,11 +86,10 @@
   <h1>大六壬正时课</h1>
   <div class="sub">依《御定六壬直指》李峰点校本起例 · 只起课、不加断语</div>
 
-  <form class="card" id="chart" novalidate>
-    <h2>起 课</h2>
+  <form id="chart" novalidate>
     <div class="frow">
-      <div class="fld"><label for="d">公历日期</label><input type="date" id="d" aria-label="公历日期" required value="2026-10-14"></div>
-      <div class="fld"><label for="t">时间（24小时）</label><input type="time" id="t" aria-label="时间（24小时）" required value="20:22"></div>
+      <div class="fld"><label for="d">公历日期</label><input type="date" id="d" aria-label="公历日期" required></div>
+      <div class="fld"><label for="t">时间（24小时）</label><input type="time" id="t" aria-label="时间（24小时）" required></div>
       <div class="fld"><label for="bz">求测者出生年支</label>
         <select id="bz" aria-label="求测者出生年支" required>
           <option value="0">子</option><option value="1">丑</option><option value="2">寅</option>
@@ -102,23 +101,27 @@
       <button class="go" type="submit" aria-label="起课">起课</button>
     </div>
     <div id="error" role="alert"></div>
-    <div class="hint">23:00起算次日子时；节气交接时刻算入下一个节气；不排神煞；遁干用旬遁法。</div>
+    <div class="hint"><button type="button" id="now">刷新为现在</button>23:00起算次日子时；节气交接时刻算入下一个节气；不排神煞；遁干用旬遁法。</div>
   </form>
 
-  <div id="out" style="display:none">
+  <div id="out" role="region" aria-label="排盘结果" tabindex="-1" style="display:none">
+    <div id="meta"></div>
+    <div id="kbody"></div>
+    <div class="pan" id="pan" role="group" aria-label="天地盘"></div>
+    <div id="sike" role="group" aria-label="四课"></div>
+    <div id="sanchuan" role="group" aria-label="三传"></div>
     <div class="actions">
       <button class="go" type="button" id="copy" aria-label="复制排盘结果">复制排盘结果</button>
       <div id="feedback" role="status"></div>
       <textarea id="plain" aria-label="排盘结果纯文本" rows="10" readonly hidden></textarea>
     </div>
-    <div class="card"><h2>基本信息</h2><div class="meta" id="meta"></div></div>
-    <div class="card"><h2>天地盘</h2><div class="pan" id="pan"></div>
-      <div class="hint" style="text-align:center">外层为天盘（附天将），位置为地盘宫；旬空地支以灰色示之。</div></div>
-    <div class="card"><h2>四课</h2><table class="ke" id="sike"></table></div>
-    <div class="card"><h2>三传</h2><table class="ke" id="sanchuan"></table></div>
-    <div class="card"><h2>课体</h2><div class="kbody" id="kbody"></div></div>
   </div>
 
+  <section id="recent" hidden>
+    <h2>排盘历史</h2>
+    <ol id="records"></ol>
+    <button type="button" id="clear">清空历史</button>
+  </section>
   <div class="foot">大六壬正时课排盘 · 规则冻结版 v2 · 2026-10-14</div>
 </div>
 
@@ -534,6 +537,98 @@ const byId = id => document.getElementById(id);
 const fields = [byId('d'), byId('t'), byId('bz')];
 const [dateInput, timeInput, birthInput] = fields;
 
+const definitions = {
+  始入:'四课中仅一处下贼上，且无上克下。',
+  重审:'上下皆有克，取唯一下贼上之课发用。',
+  元首:'无下贼上，取唯一上克下之课发用。',
+  比用:'多处下贼上，取与日干阴阳相同的上神。',
+  知一:'多课有克，按日干阴阳选出一神发用。',
+  涉害:'相比未能定用，比较各神涉害深浅取传。',
+  见机:'涉害同深，取临四孟的上神发用。',
+  察微:'涉害同深而不临孟，取临四仲的上神。',
+  缀瑕:'涉害同深而孟仲不决，依日干阴阳取用。',
+  不虞:'伏吟有克，取干上神为初传。',
+  自任:'伏吟无克，阳日取干上神发用。',
+  自信:'伏吟无克，阴日取支上神发用。',
+  杜传:'伏吟中传自刑，取其冲神为末传。',
+  无依:'反吟有克，按贼克取初传，再依次取上神。',
+  井栏射:'反吟无克，取日支驿马发用。',
+  八专:'日干寄宫与日支同位，四课无克而取传。',
+  蒿矢:'四课无克，取遥克日干的上神发用。',
+  弹射:'四课无克，取日干遥克的上神发用。',
+  虎视:'阳日昴星，四课全而无克无遥克，取酉上神。',
+  冬蛇掩目:'阴日昴星，四课全而无克无遥克，以酉发用。',
+  芜淫:'别责取传，四课不全且无克无遥克。'
+};
+
+const historyKey = 'liuren.history';
+const birthKey = 'liuren.birth';
+function readLocal(key){
+  try { return JSON.parse(localStorage.getItem(key)); }
+  catch { return null; }
+}
+function saveLocal(key, value){
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch { /* 存储受限时仍可在当前页面排盘。 */ }
+}
+
+function fillNow(){
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  dateInput.value = [now.getFullYear(), pad(now.getMonth()+1), pad(now.getDate())].join('-');
+  timeInput.value = pad(now.getHours()) + ':' + pad(now.getMinutes());
+}
+
+function loadHistory(fallback = []){
+  const stored = readLocal(historyKey);
+  if(!Array.isArray(stored)) return fallback;
+  return stored.filter(item =>
+    item && typeof item.date === 'string' && typeof item.time === 'string' &&
+    Number.isInteger(item.birth) && ZHI[item.birth] &&
+    typeof item.pillars === 'string' && typeof item.type === 'string'
+  ).slice(0,20);
+}
+
+let records = loadHistory();
+window.addEventListener('storage', event => {
+  if(event.key === historyKey || event.key === null){
+    records = loadHistory();
+    renderHistory();
+  }
+});
+
+function renderHistory(){
+  byId('recent').hidden = !records.length;
+  byId('records').replaceChildren(...records.map(({date,time,birth,pillars,type}) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    for(const text of [date+' '+time+' · 本命'+ZHI[birth], pillars, type]){
+      const span = document.createElement('span');
+      span.textContent = text;
+      button.append(span);
+    }
+    button.addEventListener('click', () => {
+      dateInput.value = date;
+      timeInput.value = time;
+      birthInput.value = birth;
+      go();
+    });
+    li.append(button);
+    return li;
+  }));
+}
+
+byId('now').addEventListener('click', fillNow);
+birthInput.addEventListener('change', () => saveLocal(birthKey, birthInput.value));
+byId('clear').addEventListener('click', () => {
+  records = [];
+  saveLocal(historyKey, records);
+  renderHistory();
+  dateInput.focus();
+});
+renderHistory();
+
 function invalid(field, message){
   byId('out').style.display = 'none';
   byId('error').textContent = message;
@@ -559,66 +654,68 @@ function go(updateUrl = true){
   const sz = sizhu(y,m,d,hh,mm);
   const r = paipan(sz.day.g, sz.day.z, sz.yuejiang, sz.shichen);
 
-  const G=(i)=>GAN[i], Zz=(i)=>ZHI[i];
-  const gz=(g,z)=>G(g)+Zz(z);
+  const Z = i => ZHI[i];
+  const pillars = [sz.year,sz.month,sz.day,sz.hour].map(p => GAN[p.g]+Z(p.z)).join(' ');
+  const general = Z(sz.yuejiang);
+  const name = YUEJIANG_NAME[sz.yuejiang];
+  const type = [r.sc.name+'课', r.extra && '兼 '+r.extra, r.fuyin && '伏吟', r.fanyin && '反吟']
+    .filter(Boolean).join(' · ');
+  const meta = ['四柱 '+pillars, '月将 '+general+'（'+name+'）', '旬空 '+r.xk.map(Z).join('、'), type];
+  byId('meta').innerHTML = meta.map(text => `<span>${text}</span>`).join('');
+  byId('kbody').innerHTML = `<time>${dv} ${tv} · 本命${Z(bz)}</time><small>${definitions[r.sc.name]}</small>`;
 
-  // 基本信息
-  document.getElementById('meta').innerHTML =
-    `<span>公历 <b>${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</b></span>`+
-    `<span>四柱 <b>${gz(sz.year.g,sz.year.z)} ${gz(sz.month.g,sz.month.z)} ${gz(sz.day.g,sz.day.z)} ${gz(sz.hour.g,sz.hour.z)}</b></span>`+
-    `<span>月将 <b>${Zz(sz.yuejiang)}（${YUEJIANG_NAME[sz.yuejiang]}）</b></span>`+
-    `<span>占时 <b>${Zz(sz.shichen)}时</b></span>`+
-    `<span>旬空 <b>${r.xk.map(Zz).join('、')}</b></span>`+
-    `<span>本命 <b>${Zz(bz)}</b></span>`;
+  // 盘心跨两行两列，其余十二宫按行排列。
+  const center = `<div class="cell center"><b>${general}</b><span>${name}</span>
+    <small>${general}将加${Z(sz.shichen)}时</small></div>`;
+  const cells = [5,6,7,8,4,9,3,10,2,1,0,11].map(p => {
+    const up = r.tp[p];
+    return `<div class="cell" role="group" aria-label="地盘${Z(p)}，天盘${Z(up)}${r.xk.includes(up)?"，旬空":""}">
+      <span class="dp">${Z(p)}</span><span class="jiang">${r.tj.map[up]}</span>
+      <span class="tpz">${Z(up)}</span></div>`;
+  });
+  byId('pan').innerHTML = center + cells.join('');
 
-  // 天地盘
-  const order=[5,6,7,8, 9,10, 11,0,1,2, 3,4]; // 巳午未申酉戌亥子丑寅卯辰（顺盘面）
-  const gridPos={5:[0,0],6:[0,1],7:[0,2],8:[0,3],9:[1,3],10:[2,3],11:[3,3],0:[3,2],1:[3,1],2:[3,0],3:[2,0],4:[1,0]};
-  let cells='';
-  const posMap={};
-  order.forEach(P=>{ posMap[gridPos[P].join(',')]=P; });
-  for(let rr=0;rr<4;rr++)for(let cc=0;cc<4;cc++){
-    const key=rr+','+cc;
-    if(posMap[key]===undefined){
-      if(rr===1&&cc===1) cells+=`<div class="cell center"><div class="mj">${Zz(sz.yuejiang)}将加${Zz(sz.shichen)}时</div><div class="tm">${r.fuyin?'伏吟':(r.fanyin?'反吟':'')}</div></div>`;
-      else cells+='<div class="cell center"></div>';
-      continue;
-    }
-    const P=posMap[key], tpz=r.tp[P], jiang=r.tj.map[tpz];
-    const isXk = r.xk.includes(tpz);
-    cells+=`<div class="cell"><span class="dp">${Zz(P)}</span><span class="jiang">${jiang}</span><span class="tpz${isXk?' xk':''}">${Zz(tpz)}</span></div>`;
+  const lessons = r.ks.map(({up,down},i) => ({
+    label:'第'+'一二三四'[i]+'课', jiang:r.tj.map[up], top:Z(up),
+    bottom:down.t==='g' ? GAN[down.v] : Z(down.v)
+  }));
+  byId('sike').innerHTML = lessons.map(({label,jiang,top,bottom}) =>
+    `<div role="group" aria-label="${label}"><span class="jiang">${jiang}</span>
+      <span>${top}</span><span>${bottom}</span></div>`
+  ).join('');
+
+  const transmissions = r.sc.chuan.map((b,i) => ({
+    label:['初传','中传','末传'][i], stem:r.dg[i]===null?'—':GAN[r.dg[i]],
+    branch:Z(b), jiang:r.tj.map[b], empty:r.xk.includes(b)?'空':''
+  }));
+  byId('sanchuan').innerHTML = transmissions.map(({label,stem,branch,jiang,empty}) =>
+    `<div role="group" aria-label="${label}${empty}"><span class="jiang">${stem}</span>
+      <span>${branch}</span><span class="jiang">${jiang}</span></div>`
+  ).join('');
+
+  byId('plain').value = [
+    '大六壬正时课', '公历 '+dv+' '+tv, ...meta.slice(0,3),
+    '占时 '+Z(sz.shichen)+'时', '本命 '+Z(bz),
+    '', '四课｜上神（天将）｜下神',
+    ...lessons.map(k => `${k.label}｜${k.jiang} ${k.top}｜${k.bottom}`),
+    '', '三传｜遁干｜传支（天将）｜旬空',
+    ...transmissions.map(t => `${t.label}｜${t.stem}｜${t.jiang} ${t.branch}｜${t.empty}`),
+    '课体 '+type
+  ].join('\n');
+
+  if(updateUrl){
+    records = loadHistory(records);
+    records.unshift({date:dv, time:tv, birth:bz, pillars, type});
+    records = records.slice(0,20);
+    saveLocal(historyKey, records);
+    saveLocal(birthKey, birthInput.value);
+    renderHistory();
   }
-  document.getElementById('pan').innerHTML=cells;
-
-  // 四课
-  const keName=['一','二','三','四'];
-  let sk=`<tr><th></th><th>上神（天将）</th><th>下神</th></tr>`;
-  r.ks.forEach((k,i)=>{
-    const upJ=r.tj.map[k.up];
-    const down = k.down.t==='g' ? G(k.down.v) : Zz(k.down.v);
-    sk+=`<tr><td>第${keName[i]}课</td><td><span class="jiangtag">${upJ}</span> <span class="big">${Zz(k.up)}</span></td><td class="big">${down}</td></tr>`;
-  });
-  document.getElementById('sike').innerHTML=sk;
-
-  // 三传
-  const chName=['初传','中传','末传'];
-  let sct=`<tr><th></th><th>遁干</th><th>传支（天将）</th><th>旬空</th></tr>`;
-  r.sc.chuan.forEach((b,i)=>{
-    const dg=r.dg[i], jiang=r.tj.map[b], isXk=r.xk.includes(b);
-    sct+=`<tr><td>${chName[i]}</td><td class="big">${dg===null?'—':G(dg)}</td>`+
-         `<td><span class="jiangtag">${jiang}</span> <span class="big">${Zz(b)}</span></td>`+
-         `<td>${isXk?'空':'　'}</td></tr>`;
-  });
-  document.getElementById('sanchuan').innerHTML=sct;
-
-  // 课体
-  document.getElementById('kbody').innerHTML =
-    `${r.sc.name}课<small>${r.extra?('兼 '+r.extra):''}${r.fuyin?' · 伏吟':''}${r.fanyin?' · 反吟':''}</small>`;
 
   byId('feedback').textContent = '';
   byId('plain').hidden = true;
   byId('out').style.display='block';
-  byId('copy').focus({preventScroll:true});
+  byId('out').focus({preventScroll:true});
   byId('out').scrollIntoView();
 
   if(!updateUrl) return;
@@ -633,21 +730,8 @@ function go(updateUrl = true){
   }
 }
 
-function tableText(id, title){
-  return Array.from(byId(id).rows, (row, i) =>
-    Array.from(row.cells, (cell, j) =>
-      i === 0 && j === 0 ? title : cell.textContent.trim()
-    ).join('｜')
-  ).join('\n');
-}
-
 byId('copy').addEventListener('click', async () => {
-  const text = [
-    '大六壬正时课',
-    ...Array.from(byId('meta').children, item => item.textContent),
-    '', tableText('sike','四课'), '', tableText('sanchuan','三传'),
-    '课体 ' + byId('kbody').innerText
-  ].join('\n');
+  const text = byId('plain').value;
   const plain = byId('plain');
   try {
     await navigator.clipboard.writeText(text);
@@ -674,6 +758,9 @@ function restoreChart(){
     go(false);
   } else {
     byId('out').style.display = 'none';
+    const birth = readLocal(birthKey);
+    birthInput.value = typeof birth === 'string' && ZHI[birth] ? birth : '0';
+    if(!location.search) fillNow();
   }
 }
 window.addEventListener('hashchange', event => {
