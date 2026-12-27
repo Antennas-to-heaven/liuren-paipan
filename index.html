@@ -753,7 +753,14 @@ async function copyText(target, label){
 }
 byId('copy').addEventListener('click', () => copyText(byId('plain'), '排盘结果'));
 byId('share').addEventListener('click', () => {
-  byId('link').value = location.href;
+  let url = location.href;
+  if(location.protocol === 'file:'){
+    const online = new URL('https://antennas-to-heaven.github.io/liuren-paipan/');
+    const params = chartParams();
+    fields.forEach(field => online.searchParams.set(field.id, params.get(field.id)));
+    url = online.href;
+  }
+  byId('link').value = url;
   copyText(byId('link'), '分享链接');
 });
 
@@ -840,8 +847,12 @@ byId('chart').addEventListener('submit', event => {
   go();
 });
 
+function chartParams(){
+  return new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
+}
+
 function restoreChart(){
-  const params = new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
+  const params = chartParams();
   fields.forEach(field => field.value = params.get(field.id) || '');
   const valid = fields.every(field => params.getAll(field.id).length === 1 &&
     field.value && field.value === params.get(field.id) && field.validity.valid);
