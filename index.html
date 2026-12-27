@@ -93,7 +93,7 @@
   <form id="chart" novalidate>
     <div class="frow">
       <div class="fld"><label for="d">公历日期</label><input type="date" id="d" aria-label="公历日期" required></div>
-      <div class="fld"><label for="t">北京时间（24小时）</label><input type="time" id="t" aria-label="北京时间（24小时）" required></div>
+      <div class="fld"><label for="t">时间（24小时）</label><input type="time" id="t" aria-label="时间（24小时）" required></div>
       <div class="fld"><label for="bz">求测者出生年支</label>
         <select id="bz" aria-label="求测者出生年支" required>
           <option value="0">子</option><option value="1">丑</option><option value="2">寅</option>
@@ -580,10 +580,10 @@ function saveLocal(key, value){
 }
 
 function fillNow(){
-  // 排盘输入固定为北京时间（UTC+8），不依赖设备时区。
-  const beijing = new Date(Date.now() + 8*3600000).toISOString();
-  dateInput.value = beijing.slice(0,10);
-  timeInput.value = beijing.slice(11,16);
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  dateInput.value = [now.getFullYear(), pad(now.getMonth()+1), pad(now.getDate())].join('-');
+  timeInput.value = pad(now.getHours()) + ':' + pad(now.getMinutes());
 }
 
 function loadHistory(fallback = []){
