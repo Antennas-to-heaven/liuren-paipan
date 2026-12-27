@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>大六壬正时课排盘</title>
+<meta name="theme-color" content="#982f20">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
   :root { --ink:#2a211b; --paper:#f8f2e5; --accent:#982f20; --line:#c9b694; --brown:#796246; }
   * { box-sizing:border-box; }
@@ -52,6 +55,7 @@
   #sike div { flex:1; display:grid; }
   #sike .jiang { margin-bottom:6px; }
   #sanchuan div { display:grid; grid-template-columns:2em 1.5em 2em; align-items:center; justify-content:center; }
+  .actions .go { margin:4px; }
   .actions textarea { width:100%; }
   #recent h2 { font-size:18px; margin:0; font-weight:500; letter-spacing:.15em; }
   #recent ol { list-style:none; padding:0; margin:8px auto; max-width:620px; }
@@ -112,7 +116,10 @@
     <div id="sanchuan" role="group" aria-label="三传"></div>
     <div class="actions">
       <button class="go" type="button" id="copy" aria-label="复制排盘结果">复制排盘结果</button>
+      <button class="go" type="button" id="share">复制分享链接</button>
+      <button class="go" type="button" id="export">导出图片</button>
       <div id="feedback" role="status"></div>
+      <input id="link" aria-label="分享链接" readonly hidden>
       <textarea id="plain" aria-label="排盘结果纯文本" rows="10" readonly hidden></textarea>
     </div>
   </div>
@@ -636,7 +643,7 @@ function invalid(field, message){
   field.focus();
 }
 
-function go(updateUrl = true){
+function go(manual = true){
   byId('error').textContent = '';
   fields.forEach(field => field.removeAttribute('aria-invalid'));
   const dv = dateInput.value;
@@ -703,7 +710,7 @@ function go(updateUrl = true){
     '课体 '+type
   ].join('\n');
 
-  if(updateUrl){
+  if(manual){
     records = loadHistory(records);
     records.unshift({date:dv, time:tv, birth:bz, pillars, type});
     records = records.slice(0,20);
@@ -714,11 +721,13 @@ function go(updateUrl = true){
 
   byId('feedback').textContent = '';
   byId('plain').hidden = true;
+  byId('link').hidden = true;
   byId('out').style.display='block';
-  byId('out').focus({preventScroll:true});
-  byId('out').scrollIntoView();
+  if(manual){
+    byId('out').focus({preventScroll:true});
+    byId('out').scrollIntoView();
+  }
 
-  if(!updateUrl) return;
   const url = new URL(location.href);
   if(url.hash.startsWith('#chart?')) url.hash = '';
   fields.forEach(field => url.searchParams.set(field.id, field.value));
@@ -730,20 +739,107 @@ function go(updateUrl = true){
   }
 }
 
-byId('copy').addEventListener('click', async () => {
-  const text = byId('plain').value;
-  const plain = byId('plain');
+async function copyText(target, label){
+  byId('plain').hidden = byId('link').hidden = true;
   try {
-    await navigator.clipboard.writeText(text);
-    plain.hidden = true;
-    byId('feedback').textContent = '排盘结果已复制。';
+    await navigator.clipboard.writeText(target.value);
+    byId('feedback').textContent = label+'已复制。';
   } catch {
-    plain.value = text;
-    plain.hidden = false;
-    plain.focus();
-    plain.select();
-    byId('feedback').textContent = '无法自动复制，请手动复制已选中的排盘结果。';
+    target.hidden = false;
+    target.focus();
+    target.select();
+    byId('feedback').textContent = '无法自动复制，请手动复制已选中的'+label+'。';
   }
+}
+byId('copy').addEventListener('click', () => copyText(byId('plain'), '排盘结果'));
+byId('share').addEventListener('click', () => {
+  let url = location.href;
+  if(location.protocol === 'file:'){
+    const online = new URL('https://antennas-to-heaven.github.io/liuren-paipan/');
+    const params = chartParams();
+    fields.forEach(field => online.searchParams.set(field.id, params.get(field.id)));
+    url = online.href;
+  }
+  byId('link').value = url;
+  copyText(byId('link'), '分享链接');
+});
+
+// 只读取已排出的盘面，不取尚未提交的表单值。
+function chartImage(){
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1960;
+  const ctx = canvas.getContext('2d');
+  const ink = '#2a211b', red = '#982f20', brown = '#796246';
+  ctx.fillStyle = '#f8f2e5';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  function draw(node, x, y, size, color = ink){
+    ctx.fillStyle = color;
+    ctx.font = size+'px "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif';
+    ctx.fillText(node.textContent, x, y, 980);
+  }
+  draw(document.querySelector('h1'),540,72,60);
+  draw(document.querySelector('#kbody time'),540,150,36,brown);
+  const [pillars, general, empty, type] = byId('meta').children;
+  draw(pillars,540,214,40);
+  draw(general,320,276,36,brown);
+  draw(empty,760,276,36,brown);
+  draw(type,540,334,36,red);
+
+  const [center, ...cells] = byId('pan').children;
+  ctx.strokeStyle = '#c9b694';
+  ctx.lineWidth = 2;
+  // 与页面网格一致，跳过盘心占用的四格。
+  const slots = [0,1,2,3,4,7,8,11,12,13,14,15];
+  cells.forEach((cell,i) => {
+    const x = 180 + slots[i]%4*240, y = 510 + Math.floor(slots[i]/4)*240;
+    ctx.strokeRect(x-120,y-120,240,240);
+    const [earth, jiang, sky] = cell.children;
+    draw(jiang,x,y-65,36,red);
+    draw(sky,x,y+24,88);
+    draw(earth,x+88,y+88,34,brown);
+  });
+  ctx.strokeStyle = ink;
+  ctx.strokeRect(52,382,976,976);
+  const [branch, name, hour] = center.children;
+  draw(branch,540,774,112);
+  draw(name,540,888,54,red);
+  draw(hour,540,976,34,brown);
+
+  Array.from(byId('sike').children).forEach((lesson,i) => {
+    const [jiang, top, bottom] = lesson.children;
+    const x = 840-i*200;
+    draw(jiang,x,1428,36,red);
+    draw(top,x,1500,58);
+    draw(bottom,x,1574,58);
+  });
+  Array.from(byId('sanchuan').children).forEach((row,i) => {
+    const [stem, branch, jiang] = row.children;
+    const y = 1700+i*86;
+    draw(stem,408,y,40,red);
+    draw(branch,540,y,60);
+    draw(jiang,672,y,40,red);
+  });
+  return canvas;
+}
+
+byId('export').addEventListener('click', () => {
+  const feedback = byId('feedback');
+  const filename = document.querySelector('#kbody time').textContent.replace(':','-');
+  feedback.textContent = '';
+  chartImage().toBlob(blob => {
+    if(!blob){
+      feedback.textContent = '图片生成失败，请重试。';
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = '大六壬正时课 '+filename+'.png';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }, 'image/png');
 });
 
 byId('chart').addEventListener('submit', event => {
@@ -751,17 +847,21 @@ byId('chart').addEventListener('submit', event => {
   go();
 });
 
+function chartParams(){
+  return new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
+}
+
 function restoreChart(){
-  const params = new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
-  if(fields.some(field => params.has(field.id))){
-    fields.forEach(field => field.value = params.get(field.id) || '');
-    go(false);
-  } else {
-    byId('out').style.display = 'none';
+  const params = chartParams();
+  fields.forEach(field => field.value = params.get(field.id) || '');
+  const valid = fields.every(field => params.getAll(field.id).length === 1 &&
+    field.value && field.value === params.get(field.id) && field.validity.valid);
+  if(!valid || !/^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value)){
+    fillNow();
     const birth = readLocal(birthKey);
-    birthInput.value = typeof birth === 'string' && ZHI[birth] ? birth : '0';
-    if(!location.search) fillNow();
+    birthInput.value = typeof birth === 'string' && /^(?:[0-9]|1[01])$/.test(birth) ? birth : '0';
   }
+  go(false);
 }
 window.addEventListener('hashchange', event => {
   if(location.hash.startsWith('#chart?') || new URL(event.oldURL).hash.startsWith('#chart?')){
@@ -769,6 +869,10 @@ window.addEventListener('hashchange', event => {
   }
 });
 restoreChart();
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'})
+    .catch(() => console.warn('离线缓存不可用，仍可在线排盘。'));
+}
 </script>
 </body>
 </html>
