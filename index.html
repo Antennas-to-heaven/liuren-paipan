@@ -93,7 +93,7 @@
   <form id="chart" novalidate>
     <div class="frow">
       <div class="fld"><label for="d">公历日期</label><input type="date" id="d" aria-label="公历日期" required></div>
-      <div class="fld"><label for="t">时间（24小时）</label><input type="time" id="t" aria-label="时间（24小时）" required></div>
+      <div class="fld"><label for="t">时间（24小时）</label><input type="time" id="t" aria-label="时间（24小时）" aria-describedby="time-zone" required></div>
       <div class="fld"><label for="bz">求测者出生年支</label>
         <select id="bz" aria-label="求测者出生年支" required>
           <option value="0">子</option><option value="1">丑</option><option value="2">寅</option>
@@ -104,6 +104,7 @@
       </div>
       <button class="go" type="submit" aria-label="起课">起课</button>
     </div>
+    <div class="hint" id="time-zone">按北京时间排盘</div>
     <div id="error" role="alert"></div>
     <div class="hint"><button type="button" id="now">刷新为现在</button>23:00起算次日子时；节气交接时刻算入下一个节气；不排神煞；遁干用旬遁法。</div>
   </form>
@@ -579,11 +580,16 @@ function saveLocal(key, value){
   catch { /* 存储受限时仍可在当前页面排盘。 */ }
 }
 
+const beijingClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit',
+  hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+});
 function fillNow(){
-  const now = new Date();
-  const pad = n => String(n).padStart(2,'0');
-  dateInput.value = [now.getFullYear(), pad(now.getMonth()+1), pad(now.getDate())].join('-');
-  timeInput.value = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const {year,month,day,hour,minute} = Object.fromEntries(
+    beijingClock.formatToParts(new Date()).map(({type,value}) => [type,value])
+  );
+  dateInput.value = [year,month,day].join('-');
+  timeInput.value = hour + ':' + minute;
 }
 
 function loadHistory(fallback = []){
@@ -848,6 +854,7 @@ byId('chart').addEventListener('submit', event => {
 });
 
 function chartParams(){
+  // 新旧链接的日期和时间都是北京时间的钟表值，不按设备时区转换。
   return new URLSearchParams(location.hash.startsWith('#chart?') ? location.hash.slice(7) : location.search);
 }
 
